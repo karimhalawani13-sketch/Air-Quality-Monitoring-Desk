@@ -1,4 +1,5 @@
 #include <iostream>
+#include <limits>
 #include <string>
 #include "Queue.h"
 
@@ -19,7 +20,7 @@ void printReading(const Reading& r) {
 bool badInput() {
     if (cin.fail()) {
         cin.clear();
-        cin.ignore(1000, '\n');
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
         cout << "Invalid input.\n";
         return true;
     }
@@ -58,7 +59,7 @@ void queueMenu(Queue<Reading>& q) {
             if (badInput()) continue;
 
             cout << "Time: ";
-            cin >> r.timestamp;
+            getline(cin >> ws, r.timestamp);
             r.status = "pending";
 
             if (r.value < 0) {
