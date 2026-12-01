@@ -101,6 +101,10 @@ public:
         }
         return false;
     }
+
+    void clear() {
+        while (head != NULL) {
+            Node* temp = head;
             head = head->next;
             delete temp;
         }
