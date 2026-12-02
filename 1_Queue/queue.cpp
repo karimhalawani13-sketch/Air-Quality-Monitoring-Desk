@@ -1,105 +1,154 @@
 #include <iostream>
-#include <limits>
-#include <string>
-#include "Queue.h"
-
 using namespace std;
 
-struct Reading {
-    int sensorId;
-    double value;
-    string timestamp;
-    string status;
+struct AirQualityReading
+{
+int sensorID ; float reading;
 };
+const int n = 100;
+AirQualityReading queue[n];
+int front = -1, rear = -1;
 
-void printReading(const Reading& r) {
-    cout << r.sensorId << " | " << r.value << " | "
-         << r.timestamp << " | " << r.status << endl;
+void enqueue()
+{
+AirQualityReading val;
+if (rear == n - 1)
+cout << "Queue Overflow" << endl;
+else
+{
+if (front == -1)
+front = 0;
+cout << "Enter Sensor ID and Reading: ";
+cin >> val.sensorID >> val.reading;
+rear++;
+queue[rear] = val;
+}
 }
 
-bool badInput() {
-    if (cin.fail()) {
-        cin.clear();
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
-        cout << "Invalid input.\n";
-        return true;
-    }
-    return false;
+void dequeue()
+{
+if (front == -1 || front > rear)
+cout << "Queue Underflow" << endl;
+else
+{
+cout << queue[front].sensorID << " "
+<< queue[front].reading << endl;
+front++;
+}
 }
 
-void displayPendingReadings(const Queue<Reading>& q) {
-    if (q.isEmpty()) {
-        cout << "Queue is empty\n";
-        return;
-    }
-    q.forEach(printReading);
+bool isempty()
+{
+if (front == -1 || front > rear)
+return true;
+else
+return false;
 }
 
-void queueMenu(Queue<Reading>& q) {
-    int choice = -1;
-    Reading r;
-    do {
-        cout << "\n1. Add new reading (enqueue)\n"
-             << "2. Review next reading (dequeue)\n"
-             << "3. Peek next reading\n"
-             << "4. Display all pending readings\n"
-             << "5. Show count\n"
-             << "0. Exit\n"
-             << "Choice: ";
-        cin >> choice;
-        if (badInput()) { choice = -1; continue; }
-
-        if (choice == 1) {
-            cout << "Sensor ID: ";
-            cin >> r.sensorId;
-            if (badInput()) continue;
-
-            cout << "AQI value: ";
-            cin >> r.value;
-            if (badInput()) continue;
-
-            cout << "Time: ";
-            getline(cin >> ws, r.timestamp);
-            r.status = "pending";
-
-            if (r.value < 0) {
-                cout << "AQI can't be negative.\n";
-            } else {
-                q.enqueue(r);
-                cout << "Reading added.\n";
-            }
-        } else if (choice == 2) {
-            if (q.dequeue(r)) {
-                r.status = "reviewed";
-                cout << "Reviewed sensor " << r.sensorId
-                     << " AQI " << r.value
-                     << " [" << r.status << "]\n";
-            } else {
-                cout << "No readings to review.\n";
-            }
-        } else if (choice == 3) {
-            if (q.peek(r)) {
-                cout << "Next: sensor " << r.sensorId
-                     << " AQI " << r.value << endl;
-            } else {
-                cout << "Queue is empty.\n";
-            }
-        } else if (choice == 4) {
-            displayPendingReadings(q);
-        } else if (choice == 5) {
-            cout << "Count: " << q.size() << endl;
-        } else if (choice != 0) {
-            cout << "Invalid choice.\n";
-        }
-    } while (choice != 0);
+bool isfull()
+{
+if (rear == n - 1)
+return true;
+else
+return false;
 }
 
-int main() {
-    Queue<Reading> q;
-    cout << "\n+==============================================+\n"
-         << "|  Air Quality Monitoring Desk  (#75)          |\n"
-         << "|  Readings Awaiting Review     [Queue]        |\n"
-         << "+==============================================+\n";
-    queueMenu(q);
-    return 0;
+void peek()
+{
+if (isempty())
+cout << "Queue is empty" << endl;
+else
+cout << queue[front].sensorID << " "
+<< queue[front].reading << endl;
+}
+
+void getrear()
+{
+if (isempty())
+cout << "Queue is empty" << endl;
+else
+cout << queue[rear].sensorID << " "
+<< queue[rear].reading << endl;
+}
+
+int size()
+{
+if (isempty())
+return 0;
+else
+return rear - front + 1;
+}
+
+void display()
+{
+if (isempty())
+cout << "Queue is empty" << endl;
+else
+{
+for (int i = front; i <= rear; i++)
+{
+cout << "Sensor ID: " << queue[i].sensorID << " Reading: " << queue[i].reading << endl;
+}
+}
+}
+
+int main()
+{
+int choice;
+
+do
+{
+cout << "\nAir Quality Monitoring Desk" << endl;
+cout << "1. Insert a reading" << endl;
+cout << "2. Delete a reading" << endl;
+cout << "3. Display the queue" << endl;
+cout << "4. Check if empty" << endl;
+cout << "5. Check if full" << endl;
+cout << "6. Display size" << endl;
+cout << "7. Exit" << endl;
+cout << "Enter your choice: ";
+cin >> choice;
+
+switch (choice)
+{
+case 1:
+    enqueue();
+    break;
+
+case 2:
+    dequeue();
+    break;
+
+case 3:
+    display();
+    break;
+
+case 4:
+    if (isempty())
+        cout << "Queue is empty" << endl;
+    else
+        cout << "Queue is not empty" << endl;
+    break;
+
+case 5:
+    if (isfull())
+        cout << "Queue is full" << endl;
+    else
+        cout << "Queue is not full" << endl;
+    break;
+
+case 6:
+    cout << "Queue size is: " << size() << endl;
+    break;
+
+case 7:
+    cout << "Program ended" << endl;
+    break;
+
+default:
+    cout << "Invalid Choice" << endl;
+}
+} while (choice != 7);
+cout<<"111111111111111111\n";
+return 0;
 }
