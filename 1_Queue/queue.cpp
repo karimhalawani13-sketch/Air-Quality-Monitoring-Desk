@@ -13,15 +13,15 @@ void enqueue()
 {
 AirQualityReading val;
 if (rear == n - 1)
-    cout << "Queue Overflow" << endl;
+cout << "Queue Overflow" << endl;
 else
 {
-    if (front == -1)
-        front = 0;
-    cout << "Enter Sensor ID and Reading: ";
-    cin >> val.sensorID >> val.reading;
-    rear++;
-    queue[rear] = val;
+if (front == -1)
+front = 0;
+cout << "Enter Sensor ID and Reading: ";
+cin >> val.sensorID >> val.reading;
+rear++;
+queue[rear] = val;
 }
 }
 
@@ -33,9 +33,7 @@ else
 {
 cout << queue[front].sensorID << " "
 << queue[front].reading << endl;
-    front++;
-    if (front > rear)
-        front = rear = -1;
+front++;
 }
 }
 
@@ -100,57 +98,58 @@ int choice;
 
 do
 {
-    cout << "\nAir Quality Monitoring Desk" << endl;
-    cout << "1. enqueue a reading" << endl;
-    cout << "2. dequeue a reading" << endl;
-    cout << "3. Display the queue" << endl;
-    cout << "4. Check if empty" << endl;
-    cout << "5. Check if full" << endl;
-    cout << "6. Display size" << endl;
-    cout << "7. Exit" << endl;
-    cout << "Enter your choice: ";
-    cin >> choice;
+cout << "\nAir Quality Monitoring Desk" << endl;
+cout << "1. Insert a reading" << endl;
+cout << "2. Delete a reading" << endl;
+cout << "3. Display the queue" << endl;
+cout << "4. Check if empty" << endl;
+cout << "5. Check if full" << endl;
+cout << "6. Display size" << endl;
+cout << "7. Exit" << endl;
+cout << "Enter your choice: ";
+cin >> choice;
 
-    switch (choice)
-    {
-    case 1:
-        enqueue();
-        break;
+switch (choice)
+{
+case 1:
+    enqueue();
+    break;
 
-    case 2:
-        dequeue();
-        break;
+case 2:
+    dequeue();
+    break;
 
-    case 3:
-        display();
-        break;
+case 3:
+    display();
+    break;
 
-    case 4:
-        if (isempty())
-            cout << "Queue is empty" << endl;
-        else
-            cout << "Queue is not empty" << endl;
-        break;
+case 4:
+    if (isempty())
+        cout << "Queue is empty" << endl;
+    else
+        cout << "Queue is not empty" << endl;
+    break;
 
-    case 5:
-        if (isfull())
-            cout << "Queue is full" << endl;
-        else
-            cout << "Queue is not full" << endl;
-        break;
+case 5:
+    if (isfull())
+        cout << "Queue is full" << endl;
+    else
+        cout << "Queue is not full" << endl;
+    break;
 
-    case 6:
-        cout << "Queue size is: " << size() << endl;
-        break;
+case 6:
+    cout << "Queue size is: " << size() << endl;
+    break;
 
-    case 7:
-        cout << "Program ended" << endl;
-        break;
+case 7:
+    cout << "Program ended" << endl;
+    break;
 
-    default:
-        cout << "Invalid Choice" << endl;
-    }
-
+default:
+    cout << "Invalid Choice" << endl;
+}
 } while (choice != 7);
+
+
 return 0;
 }
