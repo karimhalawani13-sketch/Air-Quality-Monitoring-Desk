@@ -99,8 +99,8 @@ int choice;
 do
 {
 cout << "\nAir Quality Monitoring Desk" << endl;
-cout << "1. Insert a reading" << endl;
-cout << "2. Delete a reading" << endl;
+cout << "1. Enqueue a reading" << endl;
+cout << "2. Dequeue a reading" << endl;
 cout << "3. Display the queue" << endl;
 cout << "4. Check if empty" << endl;
 cout << "5. Check if full" << endl;
