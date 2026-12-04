@@ -1,373 +1,175 @@
-#include <iostream>
-#include <string>
+#include "../1_Queue/Queue.h"
+#include "../2_Stack/Stack.h"
+#include "../3_Linked List/LinkedList.h"   
+// #include "../4_BST/BST.h"           
 
-using namespace std;
-
-// ===================== 1. Queue Module =====================
-namespace QueueModule {
-    struct AirQualityReading {
-        int sensorID;
-        float reading;
-    };
-
-    const int n = 100;
-    AirQualityReading queue[n];
-    int front = -1, rear = -1;
-
-    bool isempty() { return front == -1 || front > rear; }
-    bool isfull() { return rear == n - 1; }
-    int size() { return isempty() ? 0 : rear - front + 1; }
-
-    void enqueue() {
-        if (isfull()) {
-            cout << "Queue Overflow\n";
-            return;
-        }
-        AirQualityReading val;
-        cout << "Enter Sensor ID and Reading: ";
-        if (!(cin >> val.sensorID >> val.reading)) {
-            cin.clear();
-            cin.ignore(1000, '\n');
-            cout << "Invalid input!\n";
-            return;
-        }
-        if (front == -1) front = 0;
-        queue[++rear] = val;
-    }
-
-    void dequeue() {
-        if (isempty()) {
-            cout << "Queue Underflow\n";
-            return;
-        }
-        cout << queue[front].sensorID << " " << queue[front].reading << "\n";
-        if (++front > rear) front = rear = -1;
-    }
-
-    void display() {
-        if (isempty()) {
-            cout << "Queue is empty\n";
-            return;
-        }
-        for (int i = front; i <= rear; i++) {
-            cout << "Sensor ID: " << queue[i].sensorID
-                 << " Reading: " << queue[i].reading << "\n";
-        }
-    }
-
-    void menu() {
-        int choice;
-        do {
-            cout << "\n--- Queue Menu ---\n"
-                 << "1. Enqueue a reading\n"
-                 << "2. Dequeue a reading\n"
-                 << "3. Display the queue\n"
-                 << "4. Check if empty\n"
-                 << "5. Check if full\n"
-                 << "6. Display size\n"
-                 << "0. Back to main menu\n"
-                 << "Enter your choice: ";
-            if (!(cin >> choice)) {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                choice = -1;
-            }
-
-            switch (choice) {
-                case 1: enqueue(); break;
-                case 2: dequeue(); break;
-                case 3: display(); break;
-                case 4: cout << (isempty() ? "Queue is empty\n" : "Queue is not empty\n"); break;
-                case 5: cout << (isfull() ? "Queue is full\n" : "Queue is not full\n"); break;
-                case 6: cout << "Queue size is: " << size() << "\n"; break;
-                case 0: break;
-                default: cout << "Invalid Choice\n";
-            }
-        } while (choice != 0);
-    }
-}
-
-// ===================== 2. Stack Module =====================
-namespace StackModule {
-    struct Alert {
-        int sensorId;
-        string message;
-    };
-
-    struct Node {
-        Alert data;
-        Node* next;
-    };
-
-    Node* top = NULL;
-
-    bool isEmpty() { return top == NULL; }
-
-    int size() {
-        int count = 0;
-        Node* ptr = top;
-        while (ptr != NULL) {
-            count++;
-            ptr = ptr->next;
-        }
-        return count;
-    }
-
-    void push(const Alert& a) {
-        Node* newnode = new Node;
-        newnode->data = a;
-        newnode->next = top;
-        top = newnode;
-        cout << "Alert for sensor " << a.sensorId << " pushed to stack.\n";
-    }
-
-    void pop() {
-        if (top == NULL) {
-            cout << "Stack Underflow\n";
-            return;
-        }
-        Node* temp = top;
-        cout << "Alert for sensor " << top->data.sensorId << " popped from stack.\n";
-        top = top->next;
-        delete temp;
-    }
-
-    Alert peek() {
-        if (top == NULL) {
-            cout << "Stack is empty!\n";
-            Alert empty = {-1, ""};
-            return empty;
-        }
-        return top->data;
-    }
-
-    void display() {
-        if (top == NULL) {
-            cout << "Stack is empty.\n";
-            return;
-        }
-        Node* ptr = top;
-        cout << "Alerts (top to bottom):\n";
-        while (ptr != NULL) {
-            cout << "Sensor " << ptr->data.sensorId << " - " << ptr->data.message << "\n";
-            ptr = ptr->next;
-        }
-    }
-
-    void clearStack() {
-        while (top != NULL) {
-            Node* temp = top;
-            top = top->next;
-            delete temp;
-        }
-    }
-
-    void menu() {
-        int choice;
-        Alert a;
-        do {
-            cout << "\n--- Stack Menu ---\n"
-                 << "1. Push an alert\n"
-                 << "2. Pop an alert\n"
-                 << "3. Show last alert (peek)\n"
-                 << "4. Display the stack\n"
-                 << "5. Check if stack is empty\n"
-                 << "6. Size of the stack\n"
-                 << "0. Back to main menu\n"
-                 << "Enter your choice: ";
-            if (!(cin >> choice)) {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                choice = -1;
-            }
-
-            switch (choice) {
-                case 1:
-                    cout << "Sensor id: ";
-                    if (!(cin >> a.sensorId)) {
-                        cin.clear();
-                        cin.ignore(1000, '\n');
-                        cout << "Invalid sensor id!\n";
-                        break;
-                    }
-                    cout << "Message: ";
-                    getline(cin >> ws, a.message);
-                    push(a);
-                    break;
-                case 2: pop(); break;
-                case 3:
-                    a = peek();
-                    if (a.sensorId != -1) {
-                        cout << "Last alert: Sensor " << a.sensorId << " - " << a.message << "\n";
-                    }
-                    break;
-                case 4: display(); break;
-                case 5: cout << (isEmpty() ? "Stack is empty.\n" : "Stack is not empty.\n"); break;
-                case 6: cout << "Current size of stack: " << size() << "\n"; break;
-                case 0: break;
-                default: cout << "Invalid Choice! Please try again.\n";
-            }
-        } while (choice != 0);
-    }
-}
-
-// ===================== 3. Linked List Module =====================
-namespace LinkedListModule {
-    struct Sensor {
-        int id;
-        string location;
-        double airQuality;
-    };
-
-    struct Node {
-        Sensor data;
-        Node* next;
-    };
-
-    Node* head = NULL;
-
-    void insertAtEnd(const Sensor& s) {
-        Node* newnode = new Node;
-        newnode->data = s;
-        newnode->next = NULL;
-        if (head == NULL) {
-            head = newnode;
-            return;
-        }
-        Node* temp = head;
-        while (temp->next != NULL) {
-            temp = temp->next;
-        }
-        temp->next = newnode;
-    }
-
-    bool deleteNode(int key) {
-        if (head == NULL) return false;
-        if (head->data.id == key) {
-            Node* temp = head;
-            head = head->next;
-            delete temp;
-            return true;
-        }
-        Node* temp = head;
-        while (temp->next != NULL && temp->next->data.id != key) {
-            temp = temp->next;
-        }
-        if (temp->next != NULL) {
-            Node* del = temp->next;
-            temp->next = temp->next->next;
-            delete del;
-            return true;
-        }
-        return false;
-    }
-
-    void display() {
-        if (head == NULL) {
-            cout << "Linked List is empty.\n";
-            return;
-        }
-        Node* temp = head;
-        while (temp != NULL) {
-            cout << "ID: " << temp->data.id
-                 << " Location: " << temp->data.location
-                 << " Air Quality: " << temp->data.airQuality << "\n";
-            temp = temp->next;
-        }
-    }
-
-    void clearList() {
-        while (head != NULL) {
-            Node* temp = head;
-            head = head->next;
-            delete temp;
-        }
-    }
-
-    void menu() {
-        int choice;
-        do {
-            cout << "\n--- Linked List Menu ---\n"
-                 << "1. Add sensor\n"
-                 << "2. Delete sensor by ID\n"
-                 << "3. Display sensors\n"
-                 << "0. Back to main menu\n"
-                 << "Enter your choice: ";
-            if (!(cin >> choice)) {
-                cin.clear();
-                cin.ignore(1000, '\n');
-                choice = -1;
-            }
-
-            if (choice == 1) {
-                Sensor s;
-                cout << "Sensor ID: ";
-                if (!(cin >> s.id)) {
-                    cin.clear();
-                    cin.ignore(1000, '\n');
-                    cout << "Invalid ID!\n";
-                    continue;
-                }
-                cout << "Location: ";
-                getline(cin >> ws, s.location);
-                cout << "Air Quality: ";
-                if (!(cin >> s.airQuality)) {
-                    cin.clear();
-                    cin.ignore(1000, '\n');
-                    cout << "Invalid Air Quality value!\n";
-                    continue;
-                }
-                insertAtEnd(s);
-                cout << "Sensor added.\n";
-            } else if (choice == 2) {
-                int key;
-                cout << "Enter Sensor ID to delete: ";
-                if (!(cin >> key)) {
-                    cin.clear();
-                    cin.ignore(1000, '\n');
-                    cout << "Invalid ID!\n";
-                    continue;
-                }
-                cout << (deleteNode(key) ? "Sensor deleted.\n" : "Sensor not found.\n");
-            } else if (choice == 3) {
-                display();
-            } else if (choice != 0) {
-                cout << "Invalid Choice\n";
-            }
-        } while (choice != 0);
-    }
-}
-
-// ===================== Main Program =====================
 int main() {
+    Queue q;
+    Stack s;
+    LinkedList sensors ;
     int choice;
+
     do {
-        cout << "\n====================================\n"
-             << "   Air Quality Monitoring Desk\n"
-             << "====================================\n"
-             << "1. Queue\n"
-             << "2. Stack\n"
-             << "3. Linked List\n"
-             << "0. Exit\n"
-             << "Choose a module: ";
+        cout << "\n=== Air Quality Monitoring Desk ===\n";
+        cout << "1. Add a new reading (Queue)\n";
+        cout << "2. Review next reading (Queue -> Stack)\n";
+        cout << "3. Display pending readings\n";
+        cout << "4. Display acknowledged alerts (Stack)\n";
+        cout << "5. Undo last acknowledged alert (pop)\n";
+        cout << "6. Show last acknowledged alert (peek)\n";
+       cout << "7. Register a sensor (Linked List)\n";       
+        cout << "8. Delete a sensor\n";                       
+        cout << "9. Search for a sensor\n";                   
+        cout << "10. Update a sensor\n";                      
+        cout << "11. Display all sensors\n";                  
+        cout << "12. Exit\n";
+        cout << "Enter your choice: ";
         if (!(cin >> choice)) {
             cin.clear();
             cin.ignore(1000, '\n');
-            choice = -1;
+            choice = 0;
         }
 
         switch (choice) {
-            case 1: QueueModule::menu(); break;
-            case 2: StackModule::menu(); break;
-            case 3: LinkedListModule::menu(); break;
-            case 0:
-                StackModule::clearStack();
-                LinkedListModule::clearList();
-                cout << "Program ended.\n";
+            case 1: {
+                AirQualityReading r;
+                cout << "Enter Sensor ID and Reading: ";
+                if (!(cin >> r.sensorID >> r.reading)) {
+                    cin.clear();
+                    cin.ignore(1000, '\n');
+                    cout << "Invalid input!" << endl;
+                    break;
+                }
+                if (r.sensorID <= 0 || r.reading < 0){
+                    cout << "Sensor Id must be Positive and reading cannot be negative! " << endl;
+                    break;
+                }
+                if (sensors.SearchNode(r.sensorID) == NULL) {
+                    cout << "Sensor is not registered!" << endl;
+                    break;
+                }
+                q.enqueue(r);
                 break;
-            default: cout << "Invalid Choice\n";
+            }
+            case 2: {
+                AirQualityReading r = q.dequeue();
+                if (r.sensorID == -1) break;
+                cout << "Reviewing sensor " << r.sensorID << ", reading " << r.reading << endl;
+                struct node* n = sensors.SearchNode(r.sensorID);
+                if (n == NULL) {
+                    cout << "Sensor no longer registered, reading discarded." << endl;
+                    break;
+                }
+                n->data.airQuality = r.reading;
+                if (r.reading >= 150) {
+                    Alert a;
+                    a.sensorId = r.sensorID;
+                    a.message = "Danger level" + n->data.location;
+                    s.push(a);
+                } else {
+                    cout << "Reading is normal, no alert." << endl;
+                }
+                break;
+            }
+            case 3: q.display(); break;
+            case 4: s.display(); break;
+            case 5: s.pop(); break;
+            case 6: {
+                Alert a = s.peek();
+                if (a.sensorId != -1)
+                    cout << "Last alert: Sensor " << a.sensorId << " - " << a.message << endl;
+                break;
+            }
+            case 7:{
+           Sensor sn;
+                cout << "Enter Sensor ID, Location, Air Quality: ";
+                if (!(cin >> sn.id >> sn.location >> sn.airQuality)) {
+                    cin.clear();
+                    cin.ignore(1000, '\n');
+                    cout << "Invalid input!" << endl;
+                    break;
+                }
+                if (sn.id <= 0 || sn.airQuality < 0) {
+                    cout << "ID must be positive and air quality cannot be negative!" << endl;
+                    break;
+                }
+                if (sensors.SearchNode(sn.id) != NULL) {
+                    cout << "Sensor ID already exists!" << endl;
+                    break;
+                }
+                sensors.InsertAtEnd(sn);
+                cout << "Sensor registered." << endl;
+                break;
+            }
+            case 8: {                                         
+                int id;
+                cout << "Enter Sensor ID to delete: ";
+                if (!(cin >> id)) {
+                    cin.clear();
+                    cin.ignore(1000, '\n');
+                    cout << "Invalid input!" << endl;
+                    break;
+                }
+                if (sensors.SearchNode(id) == NULL) {
+                    cout << "Sensor not found." << endl;
+                    break;
+                }
+                sensors.DeleteNode(id);
+                cout << "Sensor deleted." << endl;
+                break;
+            }
+            case 9: {
+                int id;
+                cout << "Enter Sensor ID to search: ";
+                if (!(cin >> id)) {
+                    cin.clear();
+                    cin.ignore(1000, '\n');
+                    cout << "Invalid input!" << endl;
+                    break;
+                }
+                struct node* n = sensors.SearchNode(id);
+                if (n == NULL)
+                    cout << "Sensor not found." << endl;
+                else
+                    cout << "ID: " << n->data.id << " Location: " << n->data.location
+                         << " Air Quality: " << n->data.airQuality << endl;
+                break;
+            }
+            case 10: {                                         
+                int id;
+                string loc;
+                double aq;
+                cout << "Enter Sensor ID, new Location, new Air Quality: ";
+                if (!(cin >> id >> loc >> aq)) {
+                    cin.clear();
+                    cin.ignore(1000, '\n');
+                    cout << "Invalid input!" << endl;
+                    break;
+                }
+                if (aq < 0) {
+                    cout << "Air quality cannot be negative!" << endl;
+                    break;
+                }
+                if (sensors.SearchNode(id) == NULL) {
+                    cout << "Sensor not found." << endl;
+                    break;
+                }
+                sensors.UpdateNode(id, loc, aq);
+                cout << "Sensor updated." << endl;
+                break;
+            }
+            case 11: sensors.display(); break;                 
+            case 12:                                           
+                s.clearStack();
+                sensors.ClearList();                          
+                cout << "Exiting program." << endl;
+             break;
+            default: cout << "Invalid Choice! Please try again." << endl;
         }
-    } while (choice != 0);
+    } while (choice != 12);
 
     return 0;
 }
+
+
+

@@ -1,88 +1,94 @@
-#ifndef QUEUE_H
-#define QUEUE_H
+#pragma once
+#include <iostream>
+using namespace std;
 
-#include <cstddef>
-
-template <typename T>
-class Queue {
-private:
-    struct Node {
-        T data;
-        Node* next;
-        Node(const T& val) : data(val), next(NULL) {}
-    };
-
-    Node* frontPtr;
-    Node* rearPtr;
-    int count;
-
-    // Prevent shallow copying of raw pointers
-    Queue(const Queue&);
-    Queue& operator=(const Queue&);
-
-public:
-    Queue() : frontPtr(NULL), rearPtr(NULL), count(0) {}
-
-    ~Queue() {
-        clear();
-    }
-
-    bool isEmpty() const {
-        return count == 0;
-    }
-
-    int size() const {
-        return count;
-    }
-
-    void enqueue(const T& item) {
-        Node* newNode = new Node(item);
-        if (isEmpty()) {
-            frontPtr = rearPtr = newNode;
-        } else {
-            rearPtr->next = newNode;
-            rearPtr = newNode;
-        }
-        count++;
-    }
-
-    bool dequeue(T& out) {
-        if (isEmpty()) return false;
-        Node* temp = frontPtr;
-        out = temp->data;
-        frontPtr = frontPtr->next;
-        if (frontPtr == NULL) {
-            rearPtr = NULL;
-        }
-        delete temp;
-        count--;
-        return true;
-    }
-
-    bool peek(T& out) const {
-        if (isEmpty()) return false;
-        out = frontPtr->data;
-        return true;
-    }
-
-    void clear() {
-        while (frontPtr != NULL) {
-            Node* temp = frontPtr;
-            frontPtr = frontPtr->next;
-            delete temp;
-        }
-        rearPtr = NULL;
-        count = 0;
-    }
-
-    template <typename Func>
-    void forEach(Func visit) const {
-        Node* cur = frontPtr;
-        while (cur != NULL) {
-            visit(cur->data);
-            cur = cur->next;
-        }
-    }
+struct AirQualityReading
+{
+int sensorID ; float reading;
 };
+struct Queue{
+static const int n = 100;
+AirQualityReading Arr[n];
+int front = -1, rear = -1;
 
-#endif
+void enqueue(AirQualityReading val)
+{
+
+if (rear == n - 1)
+cout << "Queue Overflow" << endl;
+else
+{
+if (front == -1)
+front = 0;
+rear++;
+Arr[rear] = val;
+}
+}
+
+AirQualityReading dequeue()
+{
+if (front == -1 || front > rear)
+{
+cout << "Queue Underflow" << endl;
+AirQualityReading empty = {-1 , 0};
+return empty ;
+}
+return Arr[front++] ;
+}
+
+bool isempty()
+{
+if (front == -1 || front > rear)
+return true;
+else
+return false;
+}
+
+bool isfull()
+{
+if (rear == n - 1)
+return true;
+else
+return false;
+}
+
+void peek()
+{
+if (isempty())
+cout << "Queue is empty" << endl;
+else
+cout << Arr[front].sensorID << " "
+<< Arr[front].reading << endl;
+}
+
+void getrear()
+{
+if (isempty())
+cout << "Queue is empty" << endl;
+else
+cout << Arr[rear].sensorID << " "
+<< Arr[rear].reading << endl;
+}
+
+int size()
+{
+if (isempty())
+return 0;
+else
+return rear - front + 1;
+}
+
+void display()
+{
+if (isempty())
+cout << "Queue is empty" << endl;
+else
+{
+for (int i = front; i <= rear; i++)
+{
+cout << "Sensor ID: " << Arr[i].sensorID << " Reading: " << Arr[i].reading << endl;
+}
+}
+}
+
+};

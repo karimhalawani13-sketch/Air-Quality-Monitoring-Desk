@@ -1,125 +1,111 @@
-#ifndef LINKED_LIST_H
-#define LINKED_LIST_H
+#pragma once
+#include<iostream>
+#include<string>
+using namespace std;
+struct Sensor { 
+    int id; string location; double airQuality; 
+};
+struct node { 
+    Sensor data; struct node *next; 
+};
+struct LinkedList {
+  struct node *head = NULL;
 
-#include <cstddef>
-
-template <typename T>
-class LinkedList {
-private:
-    struct Node {
-        T data;
-        Node* next;
-        Node(const T& val) : data(val), next(NULL) {}
-    };
-
-    Node* head;
-    Node* tail;
-    int count;
-
-    // Prevent shallow copying of raw pointers
-    LinkedList(const LinkedList&);
-    LinkedList& operator=(const LinkedList&);
-
-public:
-    LinkedList() : head(NULL), tail(NULL), count(0) {}
-
-    ~LinkedList() {
-        clear();
+void InsertAtEnd(Sensor s) {
+    struct node *newnode;
+    newnode = new node; 
+    newnode->data = s;
+    newnode->next = NULL;
+    if (head == NULL) {
+        head = newnode;
+        return;
     }
-
-    bool isEmpty() const {
-        return count == 0;
+    struct node *temp = head;
+    while (temp->next != NULL) {
+        temp = temp->next;
     }
+    temp->next = newnode;
+}
+void DeleteNode(int key) {
+    if (head == NULL)
+     {
+        cout << "List is Empty." << endl; 
+    return;  }
 
-    int size() const {
+    if (head->data.id == key) {
+        struct node *temp = head;
+        head = head->next;
+        delete temp;
+        return;
+    }
+    struct node *temp = head;
+    while (temp->next != NULL && temp->next->data.id != key) {
+        temp = temp->next;
+    }
+    if (temp->next != NULL) {
+        struct node *del = temp->next;
+        temp->next = temp->next->next;
+        delete del;
+    }
+        else {
+            cout << "Sensor not found."<<endl;
+        }
+    
+}
+
+struct node* SearchNode(int key) {
+struct node *temp = head;
+while (temp != NULL) {
+if (temp->data.id == key) 
+return temp;
+temp = temp->next;
+}
+return NULL;
+}
+
+void UpdateNode(int key, string loc, double aq) {
+    struct node *n = SearchNode(key);
+    if (n == NULL) {
+  cout << "Sensor not found." << endl; return; }
+    n->data.location = loc;
+    n->data.airQuality = aq;
+}
+
+int size() {
+        int count = 0;
+        struct node *temp = head;
+        while (temp != NULL) 
+        { count++;
+        temp = temp->next; 
+        }
         return count;
     }
 
-    void insertFront(const T& item) {
-        Node* newNode = new Node(item);
-        if (isEmpty()) {
-            head = tail = newNode;
-        } else {
-            newNode->next = head;
-            head = newNode;
-        }
-        count++;
+void display() {
+    if (head == NULL)
+    {
+        cout <<"No sensors registered."<<endl;
+        return;
     }
-
-    void insertBack(const T& item) {
-        Node* newNode = new Node(item);
-        if (isEmpty()) {
-            head = tail = newNode;
-        } else {
-            tail->next = newNode;
-            tail = newNode;
-        }
-        count++;
+    struct node *temp = head;
+    while (temp != NULL) {
+        cout << "ID: " << temp->data.id
+             << " Location: " << temp->data.location
+             << " Air Quality: " << temp->data.airQuality
+             << endl;
+        temp = temp->next;
     }
+}
 
-    void insert(const T& item) {
-        insertBack(item);
+void ClearList()
+ {
+    while (head != NULL){
+        struct node *temp = head;
+        head = head->next;
+        delete temp ;
+        
     }
+ }
 
-    bool search(const T& item) const {
-        Node* cur = head;
-        while (cur != NULL) {
-            if (cur->data == item) return true;
-            cur = cur->next;
-        }
-        return false;
-    }
 
-    bool remove(const T& item) {
-        if (isEmpty()) return false;
-
-        if (head->data == item) {
-            Node* temp = head;
-            head = head->next;
-            if (head == NULL) {
-                tail = NULL;
-            }
-            delete temp;
-            count--;
-            return true;
-        }
-
-        Node* prev = head;
-        Node* cur = head->next;
-        while (cur != NULL) {
-            if (cur->data == item) {
-                prev->next = cur->next;
-                if (cur == tail) {
-                    tail = prev;
-                }
-                delete cur;
-                count--;
-                return true;
-            }
-            prev = cur;
-            cur = cur->next;
-        }
-        return false;
-    }
-
-    void clear() {
-        while (head != NULL) {
-            Node* temp = head;
-            head = head->next;
-            delete temp;
-        }
-        tail = NULL;
-        count = 0;
-    }
-
-    template <typename Func>
-    void forEach(Func visit) const {
-        Node* cur = head;
-        while (cur != NULL) {
-            visit(cur->data);
-            cur = cur->next;
-        }
-    }
 };
-
-#endif

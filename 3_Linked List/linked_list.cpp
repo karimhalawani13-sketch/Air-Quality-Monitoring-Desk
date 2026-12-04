@@ -1,4 +1,5 @@
 #include<iostream>
+#include<string>
 using namespace std;
 struct Sensor { 
     int id; string location; double airQuality; 
@@ -7,9 +8,9 @@ struct node {
     Sensor data; struct node *next; 
 };
 struct node *head = NULL;
-void insertatend(Sensor s) {
+void InsertAtEnd(Sensor s) {
     struct node *newnode;
-    newnode = new node;
+    newnode = new node; 
     newnode->data = s;
     newnode->next = NULL;
     if (head == NULL) {
@@ -22,7 +23,7 @@ void insertatend(Sensor s) {
     }
     temp->next = newnode;
 }
-void deletenode(int key) {
+void DeleteNode(int key) {
     if (head == NULL) return;
     if (head->data.id == key) {
         struct node *temp = head;
@@ -54,11 +55,12 @@ int main() {
     Sensor s1 = {101, "Cairo", 42.5};
     Sensor s2 = {102, "Alexandria", 28.0};
     Sensor s3 = {103, "Giza", 55.2};
-    insertatend(s1);
-    insertatend(s2);
-    insertatend(s3);
+
+    InsertAtEnd(s1);
+    InsertAtEnd(s2);
+    InsertAtEnd(s3);
     display();
-    deletenode(102);
+    DeleteNode(102);
     display();
     return 0;
 }
