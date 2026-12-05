@@ -8,7 +8,8 @@ struct AirQualityReading
     float reading;
 };
 
-struct Queue {
+struct Queue
+{
     static const int n = 100;
     AirQualityReading Arr[n];
     int front = -1, rear = -1;
@@ -16,15 +17,19 @@ struct Queue {
     void enqueue(AirQualityReading val)
     {
         if (isfull())
-        {
             cout << "Queue Overflow" << endl;
-            return;
-        }
-        if (isempty())
-            front = rear = 0;
         else
-            rear = (rear + 1) % n;
-        Arr[rear] = val;
+        {
+            if (isempty())
+            {
+                front = 0;
+                rear = 0;
+            }
+            else
+                rear = (rear + 1) % n;
+
+            Arr[rear] = val;
+        }
     }
 
     AirQualityReading dequeue()
@@ -35,11 +40,17 @@ struct Queue {
             AirQualityReading empty = {-1, 0};
             return empty;
         }
+
         AirQualityReading val = Arr[front];
+
         if (front == rear)
-            front = rear = -1;
+        {
+            front = -1;
+            rear = -1;
+        }
         else
             front = (front + 1) % n;
+
         return val;
     }
 
@@ -75,24 +86,29 @@ struct Queue {
     {
         if (isempty())
             return 0;
-        return (rear - front + n) % n + 1;
+        if (rear >= front)
+            return rear - front + 1;
+        else
+            return n - front + rear + 1;
     }
 
     void display()
     {
         if (isempty())
-        {
             cout << "Queue is empty" << endl;
-            return;
-        }
-        int i = front;
-        while (true)
+        else
         {
-            cout << "Sensor ID: " << Arr[i].sensorID
-                 << " Reading: " << Arr[i].reading << endl;
-            if (i == rear)
-                break;
-            i = (i + 1) % n;
+            int i = front;
+            while (true)
+            {
+                cout << "Sensor ID: " << Arr[i].sensorID
+                     << " Reading: " << Arr[i].reading << endl;
+
+                if (i == rear)
+                    break;
+
+                i = (i + 1) % n;
+            }
         }
     }
 };
