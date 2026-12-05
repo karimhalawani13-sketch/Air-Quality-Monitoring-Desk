@@ -1,156 +1,98 @@
+#pragma once
 #include <iostream>
 using namespace std;
 
 struct AirQualityReading
 {
-int sensorID ; float reading;
+    int sensorID;
+    float reading;
 };
-const int n = 100;
-AirQualityReading queue[n];
-int front = -1, rear = -1;
 
-void enqueue()
-{
-AirQualityReading val;
-if (rear == n - 1)
-cout << "Queue Overflow" << endl;
-else
-{
-if (front == -1)
-front = 0;
-cout << "Enter Sensor ID and Reading: ";
-cin >> val.sensorID >> val.reading;
-rear++;
-queue[rear] = val;
-}
-}
+struct Queue {
+    static const int n = 100;
+    AirQualityReading Arr[n];
+    int front = -1, rear = -1;
 
-void dequeue()
-{
-if (front == -1 || front > rear)
-cout << "Queue Underflow" << endl;
-else
-{
-cout << queue[front].sensorID << " "
-<< queue[front].reading << endl;
-front++;
-}
-}
+    void enqueue(AirQualityReading val)
+    {
+        if (isfull())
+        {
+            cout << "Queue Overflow" << endl;
+            return;
+        }
+        if (isempty())
+            front = rear = 0;
+        else
+            rear = (rear + 1) % n;
+        Arr[rear] = val;
+    }
 
-bool isempty()
-{
-if (front == -1 || front > rear)
-return true;
-else
-return false;
-}
+    AirQualityReading dequeue()
+    {
+        if (isempty())
+        {
+            cout << "Queue Underflow" << endl;
+            AirQualityReading empty = {-1, 0};
+            return empty;
+        }
+        AirQualityReading val = Arr[front];
+        if (front == rear)
+            front = rear = -1;
+        else
+            front = (front + 1) % n;
+        return val;
+    }
 
-bool isfull()
-{
-if (rear == n - 1)
-return true;
-else
-return false;
-}
+    bool isempty()
+    {
+        return front == -1;
+    }
 
-void peek()
-{
-if (isempty())
-cout << "Queue is empty" << endl;
-else
-cout << queue[front].sensorID << " "
-<< queue[front].reading << endl;
-}
+    bool isfull()
+    {
+        return (rear + 1) % n == front;
+    }
 
-void getrear()
-{
-if (isempty())
-cout << "Queue is empty" << endl;
-else
-cout << queue[rear].sensorID << " "
-<< queue[rear].reading << endl;
-}
+    void peek()
+    {
+        if (isempty())
+            cout << "Queue is empty" << endl;
+        else
+            cout << Arr[front].sensorID << " "
+                 << Arr[front].reading << endl;
+    }
 
-int size()
-{
-if (isempty())
-return 0;
-else
-return rear - front + 1;
-}
+    void getrear()
+    {
+        if (isempty())
+            cout << "Queue is empty" << endl;
+        else
+            cout << Arr[rear].sensorID << " "
+                 << Arr[rear].reading << endl;
+    }
 
-void display()
-{
-if (isempty())
-cout << "Queue is empty" << endl;
-else
-{
-for (int i = front; i <= rear; i++)
-{
-cout << "Sensor ID: " << queue[i].sensorID << " Reading: " << queue[i].reading << endl;
-}
-}
-}
+    int size()
+    {
+        if (isempty())
+            return 0;
+        return (rear - front + n) % n + 1;
+    }
 
-int main()
-{
-int choice;
-
-do
-{
-cout << "\nAir Quality Monitoring Desk" << endl;
-cout << "1. Enqueue a reading" << endl;
-cout << "2. Dequeue a reading" << endl;
-cout << "3. Display the queue" << endl;
-cout << "4. Check if empty" << endl;
-cout << "5. Check if full" << endl;
-cout << "6. Display size" << endl;
-cout << "7. Exit" << endl;
-cout << "Enter your choice: ";
-cin >> choice;
-
-switch (choice)
-{
-case 1:
-    enqueue();
-    break;
-
-case 2:
-    dequeue();
-    break;
-
-case 3:
-    display();
-    break;
-
-case 4:
-    if (isempty())
-        cout << "Queue is empty" << endl;
-    else
-        cout << "Queue is not empty" << endl;
-    break;
-
-case 5:
-    if (isfull())
-        cout << "Queue is full" << endl;
-    else
-        cout << "Queue is not full" << endl;
-    break;
-
-case 6:
-    cout << "Queue size is: " << size() << endl;
-    break;
-
-case 7:
-    cout << "Program ended" << endl;
-    break;
-
-default:
-    cout << "Invalid Choice" << endl;
-}
-} while (choice != 7);
-
-return 0;
-}
-
-//new queue
+    void display()
+    {
+        if (isempty())
+        {
+            cout << "Queue is empty" << endl;
+            return;
+        }
+        int i = front;
+        while (true)
+        {
+            cout << "Sensor ID: " << Arr[i].sensorID
+                 << " Reading: " << Arr[i].reading << endl;
+            if (i == rear)
+                break;
+            i = (i + 1) % n;
+        }
+    }
+};
