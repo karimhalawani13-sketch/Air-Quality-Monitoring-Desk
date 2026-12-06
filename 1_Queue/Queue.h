@@ -19,7 +19,7 @@ cout << "Queue Overflow" << endl;
 else
 {
 if (front == -1)
-front = 0;
+front = 0; 
 rear++;
 Arr[rear] = val;
 }
