@@ -1,146 +1,89 @@
+#pragma once
+#include"../3_Linked List/LinkedList.h"
+#include <iostream>
+#include <string>
+using namespace std;
 
-#ifndef BST_H
-#define BST_H
+//struct Sensor {
+//int id; string location; double airQuality;
+//};
+struct TreeNode{
+Sensor data; TreeNode *left, *right;
+};
+struct BST{
+TreeNode* createNode(Sensor s) {
+TreeNode* newNode = new TreeNode;
+newNode->data = s;
+newNode->left = newNode->right = NULL;
+return newNode;
+}
 
-#include <cstddef>
+TreeNode* insertNode(TreeNode* root, Sensor s) {
+if (root == NULL) 
+return createNode(s);
 
-template <typename T>
-class BST {
-private:
-    struct Node {
-        T data;
-        Node* left;
-        Node* right;
-        Node(const T& val) : data(val), left(NULL), right(NULL) {}
-    };
+if (s.id < root->data.id) root->left = insertNode(root->left, s);
+else if (s.id > root->data.id) root->right = insertNode(root->right, s);
+else cout << "Duplicate Sensor ID " << s.id << " ignored\n";
+return root;
+}
+TreeNode* searchByID(TreeNode* root, int id) {
+if (root == NULL || root->data.id == id) return root;
+if (id < root->data.id) return searchByID(root->left, id);
+return searchByID(root->right, id);
+}
+void findSensorByID(TreeNode* root, int id) {
+TreeNode* res = searchByID(root, id);
+if (res == NULL) cout << "Sensor with ID " << id << " not found\n";
+else cout << "Found -> ID: " << res->data.id << " | Location: " << res->data.location << " | Air Quality: " << res->data.airQuality << endl;
+}
+TreeNode* getSuccessor(TreeNode* curr) {
+curr = curr->right;
+while (curr != NULL && curr->left != NULL) curr = curr->left;
+return curr;
+}
+TreeNode* deleteNode(TreeNode* root, int id, bool& deleted) {
+if (root == NULL) return root;
+if (id < root->data.id) root->left = deleteNode(root->left, id, deleted);
+else if (id > root->data.id) root->right = deleteNode(root->right, id, deleted);
+else {
+deleted = true;
+if (root->left == NULL) { TreeNode* temp = root->right; delete root; return temp; }
+if (root->right == NULL) { TreeNode* temp = root->left; delete root; return temp; }
+TreeNode* succ = getSuccessor(root);
+root->data = succ->data;
+root->right = deleteNode(root->right, succ->data.id, deleted);
+}
+return root;
+}
+void DisplayBSTInorder(TreeNode* root) {
+if (root == NULL) return;
+DisplayBSTInorder(root->left);
+cout << "ID: " << root->data.id << "  Location: " << root->data.location << "  Air Quality: " << root->data.airQuality << endl;
+DisplayBSTInorder(root->right);
+}
+void DisplayBSTPreorder(TreeNode* root) {
+if (root == NULL) return;
+cout << "ID: " << root->data.id << "  Location: " << root->data.location << "  Air Quality: " << root->data.airQuality << endl;
+DisplayBSTPreorder(root->left);
+DisplayBSTPreorder(root->right);
+}
 
-    Node* root;
-    int count;
-
-    // Prevent shallow copying of raw pointers
-    BST(const BST&);
-    BST& operator=(const BST&);
-
-    Node* insertNode(Node* node, const T& item, bool& inserted) {
-        if (node == NULL) {
-            inserted = true;
-            return new Node(item);
-        }
-        if (item < node->data) {
-            node->left = insertNode(node->left, item, inserted);
-        } else if (node->data < item) {
-            node->right = insertNode(node->right, item, inserted);
-        }
-        return node;
+TreeNode* rootNode = NULL;
+    void insert(Sensor s) { rootNode = insertNode(rootNode, s); }
+    TreeNode* search(int id) { return searchByID(rootNode, id); }
+    bool remove(int id) {
+        bool deleted = false;
+        rootNode = deleteNode(rootNode, id, deleted);
+        return deleted;
     }
-
-    bool searchNode(Node* node, const T& item) const {
-        if (node == NULL) return false;
-        if (item < node->data) return searchNode(node->left, item);
-        if (node->data < item) return searchNode(node->right, item);
-        return true;
-    }
-
-    Node* findMin(Node* node) const {
-        while (node != NULL && node->left != NULL) {
-            node = node->left;
-        }
-        return node;
-    }
-
-    Node* removeNode(Node* node, const T& item, bool& removed) {
-        if (node == NULL) return NULL;
-
-        if (item < node->data) {
-            node->left = removeNode(node->left, item, removed);
-        } else if (node->data < item) {
-            node->right = removeNode(node->right, item, removed);
-        } else {
-            removed = true;
-            if (node->left == NULL && node->right == NULL) {
-                delete node;
-                return NULL;
-            }
-            if (node->left == NULL) {
-                Node* temp = node->right;
-                delete node;
-                return temp;
-            }
-            if (node->right == NULL) {
-                Node* temp = node->left;
-                delete node;
-                return temp;
-            }
-            Node* successor = findMin(node->right);
-            node->data = successor->data;
-            bool dummy = false;
-            node->right = removeNode(node->right, successor->data, dummy);
-        }
-        return node;
-    }
-
-    void clearNode(Node* node) {
+    void clearTree(TreeNode* node) {
         if (node == NULL) return;
-        clearNode(node->left);
-        clearNode(node->right);
+        clearTree(node->left);
+        clearTree(node->right);
         delete node;
     }
+    void clear() { clearTree(rootNode); rootNode = NULL; }
+    void display() { DisplayBSTInorder(rootNode); }
 
-    template <typename Func>
-    void inOrderNode(Node* node, Func visit) const {
-        if (node == NULL) return;
-        inOrderNode(node->left, visit);
-        visit(node->data);
-        inOrderNode(node->right, visit);
-    }
-
-public:
-    BST() : root(NULL), count(0) {}
-
-    ~BST() {
-        clear();
-    }
-
-    bool isEmpty() const {
-        return count == 0;
-    }
-
-    int size() const {
-        return count;
-    }
-
-    void insert(const T& item) {
-        bool inserted = false;
-        root = insertNode(root, item, inserted);
-        if (inserted) count++;
-    }
-
-    bool search(const T& item) const {
-        return searchNode(root, item);
-    }
-
-    bool remove(const T& item) {
-        bool removed = false;
-        root = removeNode(root, item, removed);
-        if (removed) count--;
-        return removed;
-    }
-
-    void clear() {
-        clearNode(root);
-        root = NULL;
-        count = 0;
-    }
-
-    template <typename Func>
-    void inOrder(Func visit) const {
-        inOrderNode(root, visit);
-    }
-
-    template <typename Func>
-    void forEach(Func visit) const {
-        inOrderNode(root, visit);
-    }
 };
-
-#endif
