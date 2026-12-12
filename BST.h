@@ -1,5 +1,5 @@
 #pragma once
-#include"../3_Linked List/LinkedList.h"
+#include "LinkedList.h"
 #include <iostream>
 #include <string>
 using namespace std;
